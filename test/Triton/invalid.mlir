@@ -881,15 +881,17 @@ tt.func @invalid_in_thread_reduction(%x: tensor<16xf32>) -> f32 {
 // -----
 
 tt.func @expand_dims_negative_axis(%x: tensor<2xf32>) -> tensor<2x1xf32> {
-  // expected-error @+1 {{expand_dims axis must be in the range [0, 1], but got -1}}
+  // expected-error @+2 {{expand_dims axis must be in the range [0, 1], but got -1}}
+  // expected-error @+1 {{op failed to infer returned types}}
   %e = tt.expand_dims %x {axis = -1 : i32} : tensor<2xf32> -> tensor<2x1xf32>
   tt.return %e : tensor<2x1xf32>
 }
 
 // -----
 
-tt.func @expand_dims_axis_out_of_bounds(%x: tensor<2x3xf32>) -> tensor<2x3x1xf32> {
-  // expected-error @+1 {{expand_dims axis must be in the range [0, 2], but got 100}}
-  %e = tt.expand_dims %x {axis = 100 : i32} : tensor<2x3xf32> -> tensor<2x3x1xf32>
-  tt.return %e : tensor<2x3x1xf32>
+tt.func @expand_dims_axis_out_of_bounds(%x: tensor<4x8xf32>) -> tensor<4x8x1xf32> {
+  // expected-error @+2 {{expand_dims axis must be in the range [0, 2], but got 100}}
+  // expected-error @+1 {{op failed to infer returned types}}
+  %e = tt.expand_dims %x {axis = 100 : i32} : tensor<4x8xf32> -> tensor<4x8x1xf32>
+  tt.return %e : tensor<4x8x1xf32>
 }
